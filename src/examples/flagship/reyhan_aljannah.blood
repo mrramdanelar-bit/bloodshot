@@ -60,7 +60,7 @@ impl bloodshot.Painter for Garden {
             for i in 0..18 {
                 let fx = w * (0.13 + (i.to_f32() * 0.041))
                 let fy = h * (0.17 + ((i % 5).to_f32() * 0.145))
-                let twinkle = bloodshot.ramp(sample.t_ns, bloodshot.ms((i.to_u64() * 170u64) % 1800u64), bloodshot.ms(900))
+                let twinkle = bloodshot.ramp(sample.t_ns, bloodshot.ms((i * 170u64) % 1800u64), bloodshot.ms(900))
                 let dot = 2.0 + 2.0 * twinkle
                 panel(mut v, "glimmer-${i}", fx, fy, dot, dot, dot, GOLD)
             }
