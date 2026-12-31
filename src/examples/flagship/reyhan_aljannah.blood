@@ -89,13 +89,9 @@ impl bloodshot.Painter for Garden {
             centered(mut v, mut stage, "gift", "هدية من الرحمان", cx, name_y + 73.0, 29.0, GOLD)
             centered(mut v, mut stage, "heartline", "يا زهرةً أزهرت بها قلوبنا", cx, name_y + 132.0, 21.0, CREAM)
 
-            if t >= 20.0 {
-                centered(mut v, mut stage, "dua-1", "اللهم أنبتها نباتاً حسناً", cx, h*0.785, 22.0, CREAM)
-                centered(mut v, mut stage, "dua-2", "واجعلها قرة عين لوالديها", cx, h*0.822, 22.0, CREAM)
-                centered(mut v, mut stage, "dua-3", "واحفظها بعينك التي لا تنام", cx, h*0.859, 20.0, GOLD)
-            } else {
-                centered(mut v, mut stage, "welcome", "نورٌ أضاء بيتنا، ورحمةٌ ملأت قلوبنا", cx, h*0.79, 20.0, CREAM)
-            }
+            centered(mut v, mut stage, "dua-1", "اللهم أنبتها نباتاً حسناً", cx, h*0.785, 22.0, CREAM)
+            centered(mut v, mut stage, "dua-2", "واجعلها قرة عين لوالديها", cx, h*0.822, 22.0, CREAM)
+            centered(mut v, mut stage, "dua-3", "واحفظها بعينك التي لا تنام", cx, h*0.859, 20.0, GOLD)
 
         }
     }
