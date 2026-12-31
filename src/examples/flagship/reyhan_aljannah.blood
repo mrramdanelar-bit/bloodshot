@@ -84,10 +84,10 @@ impl bloodshot.Painter for Garden {
 
             // The final chapter brings the name and prayer into a calm, uncluttered frame.
             let name_y = h * 0.595
-            centered(mut v, mut stage, "bismillah", "بسم الله الرحمن الرحيم", cx, h*0.145, 20.0, MIST)
+            centered(mut v, mut stage, "bismillah", "بسم الله الرحمن الرحيم", cx, h*0.145, 20.0, CREAM)
             centered(mut v, mut stage, "name", "ريحان الجنة", cx, name_y, 55.0, CREAM)
             centered(mut v, mut stage, "gift", "هدية من الرحمان", cx, name_y + 73.0, 29.0, GOLD)
-            centered(mut v, mut stage, "heartline", "يا زهرةً أزهرت بها قلوبنا", cx, name_y + 132.0, 21.0, MIST)
+            centered(mut v, mut stage, "heartline", "يا زهرةً أزهرت بها قلوبنا", cx, name_y + 132.0, 21.0, CREAM)
 
             if t >= 20.0 {
                 centered(mut v, mut stage, "dua-1", "اللهم أنبتها نباتاً حسناً", cx, h*0.785, 22.0, CREAM)
