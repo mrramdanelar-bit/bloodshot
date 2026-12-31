@@ -1,23 +1,37 @@
-/// Reyhan Al-Jannah — a quiet, 2D cinematic welcome film. Silent by design.
+/// Reyhan Al-Jannah — a silent, portrait botanical welcome film.
 namespace bloodshot.reyhan_aljannah
 
-priv const W: f32 = 960.0
-priv const H: f32 = 540.0
-priv const BG: ui.Color = ui.Color.srgb(18u8, 27u8, 23u8, 1.0)
-priv const DEEP: ui.Color = ui.Color.srgb(28u8, 43u8, 35u8, 1.0)
-priv const GOLD: ui.Color = ui.Color.srgb(222u8, 190u8, 126u8, 1.0)
-priv const CREAM: ui.Color = ui.Color.srgb(249u8, 242u8, 224u8, 1.0)
-priv const LEAF: ui.Color = ui.Color.srgb(107u8, 139u8, 104u8, 1.0)
-priv const PALE: ui.Color = ui.Color.srgb(220u8, 222u8, 194u8, 1.0)
+priv const BG: ui.Color = ui.Color.srgb(9u8, 24u8, 19u8, 1.0)
+priv const PANEL: ui.Color = ui.Color.srgb(19u8, 43u8, 32u8, 1.0)
+priv const GOLD: ui.Color = ui.Color.srgb(224u8, 190u8, 126u8, 1.0)
+priv const CREAM: ui.Color = ui.Color.srgb(250u8, 242u8, 222u8, 1.0)
+priv const LEAF: ui.Color = ui.Color.srgb(94u8, 133u8, 96u8, 1.0)
+priv const MIST: ui.Color = ui.Color.srgb(185u8, 205u8, 176u8, 1.0)
+priv const ROSE: ui.Color = ui.Color.srgb(218u8, 174u8, 158u8, 1.0)
 
 priv fn panel(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32, radius: f32, color: ui.Color) {
     let _ = bloodshot.draw_panel(mut v, key, ui.Rect.new(x, y, w, h), bloodshot.PanelSpec { radius, fill: color })
 }
 
-priv fn title(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, value: str, x: f32, y: f32, size: f32, color: ui.Color) {
+priv fn centered(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, key: str, value: str, center: f32, y: f32, size: f32, color: ui.Color) {
+    let width = bloodshot.text_w(value, size, ui.FACE_MEDIUM)
     bloodshot.draw_text(mut v, mut stage, key, value, bloodshot.TextSpec {
-        x, y, size_pt: size, face: ui.FACE_MEDIUM, ink: color
+        x: center - width * 0.5, y, size_pt: size, face: ui.FACE_MEDIUM, ink: color
     })
+}
+
+priv fn flower(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, s: f32, petal: ui.Color, core: ui.Color) {
+    let d = 25.0 * s
+    let r = 13.0 * s
+    panel(mut v, "${key}-p0", x - r, y - d - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p1", x + d - r, y - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p2", x - r, y + d - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p3", x - d - r, y - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p4", x + d*0.70 - r, y - d*0.70 - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p5", x + d*0.70 - r, y + d*0.70 - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p6", x - d*0.70 - r, y + d*0.70 - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-p7", x - d*0.70 - r, y - d*0.70 - r, 2.0*r, 2.0*r, r, petal)
+    panel(mut v, "${key}-heart", x - 10.0*s, y - 10.0*s, 20.0*s, 20.0*s, 10.0*s, core)
 }
 
 @derive(Copy)
@@ -25,47 +39,84 @@ pub struct Garden { }
 
 impl bloodshot.Painter for Garden {
     fn draw(r: Garden, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-        let glow = bloodshot.ramp(sample.t_ns, bloodshot.ms(500), bloodshot.ms(2200))
-        let halo_size = 78.0 + 18.0 * glow
-        let halo_color = bloodshot.mix_color(DEEP, GOLD, glow)
+        let t = bloodshot.secs(sample.t_ns)
+        let w = stage.canvas.w
+        let h = stage.canvas.h
+        let cx = w * 0.5
+        let reveal = bloodshot.ramp(sample.t_ns, bloodshot.ms(300), bloodshot.ms(2600))
+        let bloom = bloodshot.ramp(sample.t_ns, bloodshot.ms(6500), bloodshot.ms(4200))
+        let prayer = bloodshot.ramp(sample.t_ns, bloodshot.ms(20500), bloodshot.ms(2500))
         let root = v.style(ui.Style { bg: .Some(BG) })
-        v.stack("garden", ui.Box { style: root, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+        v.stack("reyhan-portrait", ui.Box { style: root, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
             stage.set_cinema_grade(bloodshot.gpu.CinemaGrade {
-                log_contrast: 1.04, bloom_threshold: 1.25, bloom_intensity: 0.11,
-                bloom_radius_px: 24.0, vignette: 0.22
+                log_contrast: 1.055, bloom_threshold: 1.18, bloom_intensity: 0.19,
+                bloom_radius_px: 34.0, vignette: 0.27
             })
-            panel(mut v, "inner-frame", 38.0, 30.0, 884.0, 480.0, 18.0, DEEP)
-            panel(mut v, "gold-line-top", 72.0, 65.0, 816.0, 1.5, 0.7, GOLD)
-            panel(mut v, "gold-line-bottom", 72.0, 473.0, 816.0, 1.5, 0.7, GOLD)
 
-            // A restrained botanical motif: stem, leaves and a softly opening flower.
-            panel(mut v, "stem", 478.0, 150.0, 4.0, 190.0, 2.0, LEAF)
-            panel(mut v, "leaf-left", 405.0, 268.0, 82.0, 25.0, 13.0, LEAF)
-            panel(mut v, "leaf-right", 475.0, 224.0, 82.0, 25.0, 13.0, LEAF)
-            panel(mut v, "flower-halo", 480.0 - halo_size * 0.5, 151.0 - halo_size * 0.5, halo_size, halo_size, halo_size * 0.5, halo_color)
-            panel(mut v, "flower-core", 450.0, 121.0, 60.0, 60.0, 30.0, CREAM)
+            // Deep botanical backdrop, fine gold rules and floating points of light.
+            panel(mut v, "back-glow", w*0.07, h*0.08, w*0.86, h*0.84, 34.0, PANEL)
+            panel(mut v, "top-rule", w*0.12, h*0.105, w*0.76, 1.4, 0.7, GOLD)
+            panel(mut v, "bottom-rule", w*0.12, h*0.895, w*0.76, 1.4, 0.7, GOLD)
+            for i in 0..18 {
+                let fx = w * (0.13 + (i.to_f32() * 0.041))
+                let fy = h * (0.17 + ((i % 5).to_f32() * 0.145))
+                let twinkle = bloodshot.ramp(sample.t_ns, bloodshot.ms((i.to_u64() * 170u64) % 1800u64), bloodshot.ms(900))
+                let dot = 2.0 + 2.0 * twinkle
+                panel(mut v, "glimmer-${i}", fx, fy, dot, dot, dot, GOLD)
+            }
 
-            title(mut v, mut stage, "eyebrow", "A GIFT FROM HEAVEN", 365.0, 85.0, 12.0, PALE)
-            title(mut v, mut stage, "name", "ريحان الجنة", 350.0, 365.0, 48.0, CREAM)
-            title(mut v, mut stage, "subtitle", "يا هدية الرحمن ونبض قلوبنا", 330.0, 405.0, 20.0, GOLD)
-            title(mut v, mut stage, "prayer-1", "اللهم أنبتها نباتاً حسناً", 355.0, 438.0, 17.0, PALE)
-            title(mut v, mut stage, "prayer-2", "واجعلها قرة عين لوالديها", 355.0, 460.0, 17.0, PALE)
+            // Tall stems and paired leaves frame the central bloom.
+            panel(mut v, "stem-main", cx - 2.5, h*0.30, 5.0, h*0.27, 2.5, LEAF)
+            panel(mut v, "leaf-a", cx - 72.0, h*0.43, 76.0, 25.0, 13.0, LEAF)
+            panel(mut v, "leaf-b", cx - 3.0, h*0.385, 76.0, 25.0, 13.0, LEAF)
+            panel(mut v, "leaf-c", cx - 92.0, h*0.51, 64.0, 21.0, 11.0, MIST)
+            panel(mut v, "leaf-d", cx + 25.0, h*0.48, 64.0, 21.0, 11.0, MIST)
+
+            // A layered eight-petal flower opens gently in the upper half.
+            let bloom_scale = 0.55 + 0.45 * bloom
+            let flower_y = h * 0.305
+            panel(mut v, "halo-outer", cx - 92.0*bloom_scale, flower_y - 92.0*bloom_scale, 184.0*bloom_scale, 184.0*bloom_scale, 92.0*bloom_scale, bloodshot.mix_color(PANEL, GOLD, bloom*0.30))
+            flower(mut v, "flower-ivory", cx, flower_y, bloom_scale, CREAM, GOLD)
+            flower(mut v, "flower-blush", cx, flower_y, bloom_scale*0.53, ROSE, CREAM)
+
+            // The final chapter brings the name and prayer into a calm, uncluttered frame.
+            let name_y = h * 0.595
+            centered(mut v, mut stage, "bismillah", "بسم الله الرحمن الرحيم", cx, h*0.145, 20.0, MIST)
+            centered(mut v, mut stage, "name", "ريحان الجنة", cx, name_y, 55.0, CREAM)
+            centered(mut v, mut stage, "gift", "هدية من الرحمان", cx, name_y + 73.0, 29.0, GOLD)
+            centered(mut v, mut stage, "heartline", "يا زهرةً أزهرت بها قلوبنا", cx, name_y + 132.0, 21.0, MIST)
+
+            if t >= 20.0 {
+                centered(mut v, mut stage, "dua-1", "اللهم أنبتها نباتاً حسناً", cx, h*0.785, 22.0, CREAM)
+                centered(mut v, mut stage, "dua-2", "واجعلها قرة عين لوالديها", cx, h*0.822, 22.0, CREAM)
+                centered(mut v, mut stage, "dua-3", "واحفظها بعينك التي لا تنام", cx, h*0.859, 20.0, GOLD)
+            } else {
+                centered(mut v, mut stage, "welcome", "نورٌ أضاء بيتنا، ورحمةٌ ملأت قلوبنا", cx, h*0.79, 20.0, CREAM)
+            }
+
+            // Subtle cinematic veil keeps the closing lines soft and readable.
+            panel(mut v, "closing-veil", w*0.10, h*0.735, w*0.80, h*0.18, 24.0, bloodshot.mix_color(PANEL, BG, prayer*0.24))
         }
     }
 }
 
 priv fn build_scene() -> bloodshot.Scene<Garden> fails { bloodshot.Error } {
     let seq = bloodshot.Seq.new()
-    let _ = seq.beat("A new blessing")
-    seq.seek(bloodshot.ms(9000))
-    let _ = seq.beat("Reyhan")
-    seq.seek(bloodshot.ms(19000))
-    let _ = seq.beat("A prayer")
+    let _ = seq.beat("A blessing in bloom")
+    seq.seek(bloodshot.ms(7000))
+    let _ = seq.beat("The flower opens")
+    seq.seek(bloodshot.ms(15000))
+    let _ = seq.beat("Reyhan Al-Jannah")
+    seq.seek(bloodshot.ms(21500))
+    let _ = seq.beat("A prayer from the heart")
     seq.seek(bloodshot.ms(30000))
     bloodshot.Scene<Garden> {
-        title: "Reyhan Al-Jannah", duration_ns: bloodshot.ms(30000),
-        rig: Garden {}, spec: bloodshot.CanvasSpec.hd1080p60(),
-        tl: seq.compile_timeline()?, audio: []
+        title: "Reyhan Al-Jannah — Hadiyyat min ar-Rahman",
+        duration_ns: bloodshot.ms(30000),
+        rig: Garden {},
+        spec: bloodshot.CanvasSpec.hd1080p60(),
+        tl: seq.compile_timeline()?,
+        audio: []
     }
 }
 
