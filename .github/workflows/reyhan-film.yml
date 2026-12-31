@@ -1,0 +1,42 @@
+name: Render Reyhan Al-Jannah
+
+on:
+  push:
+    branches:
+      - film/reyhan-aljannah
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install Bloodshot toolchain and Linux dependencies
+        run: ./scripts/bloodshot setup --no-oidn
+
+      - name: Verify film source
+        run: ./scripts/bloodshot verify reyhan_aljannah
+
+      - name: Render MP4
+        run: ./scripts/bloodshot render reyhan_aljannah target/reyhan_aljannah.mp4
+
+      - name: Validate rendered video
+        run: |
+          test -s target/reyhan_aljannah.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 target/reyhan_aljannah.mp4
+
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: reyhan-al-jannah-mp4
+          path: target/reyhan_aljannah.mp4
+          if-no-files-found: error
+          retention-days: 30
