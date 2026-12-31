@@ -1,4 +1,5 @@
 /// Reyhan Al-Jannah — a silent, portrait botanical welcome film.
+/// Delivery target: 1080x1920, 60 fps, 30 seconds; all text is centered by measured advance.
 namespace bloodshot.reyhan_aljannah
 
 priv const BG: ui.Color = ui.Color.srgb(9u8, 24u8, 19u8, 1.0)
