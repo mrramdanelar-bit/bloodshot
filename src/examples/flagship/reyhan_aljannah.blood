@@ -43,7 +43,6 @@ impl bloodshot.Painter for Garden {
         let w = stage.canvas.w
         let h = stage.canvas.h
         let cx = w * 0.5
-        let reveal = bloodshot.ramp(sample.t_ns, bloodshot.ms(300), bloodshot.ms(2600))
         let bloom = bloodshot.ramp(sample.t_ns, bloodshot.ms(6500), bloodshot.ms(4200))
         let prayer = bloodshot.ramp(sample.t_ns, bloodshot.ms(20500), bloodshot.ms(2500))
         let root = v.style(ui.Style { bg: .Some(BG) })
@@ -79,6 +78,9 @@ impl bloodshot.Painter for Garden {
             flower(mut v, "flower-ivory", cx, flower_y, bloom_scale, CREAM, GOLD)
             flower(mut v, "flower-blush", cx, flower_y, bloom_scale*0.53, ROSE, CREAM)
 
+            // A quiet translucent base protects the closing typography from visual noise.
+            panel(mut v, "closing-veil", w*0.10, h*0.735, w*0.80, h*0.18, 24.0, bloodshot.mix_color(PANEL, BG, prayer*0.24))
+
             // The final chapter brings the name and prayer into a calm, uncluttered frame.
             let name_y = h * 0.595
             centered(mut v, mut stage, "bismillah", "بسم الله الرحمن الرحيم", cx, h*0.145, 20.0, MIST)
@@ -94,8 +96,6 @@ impl bloodshot.Painter for Garden {
                 centered(mut v, mut stage, "welcome", "نورٌ أضاء بيتنا، ورحمةٌ ملأت قلوبنا", cx, h*0.79, 20.0, CREAM)
             }
 
-            // Subtle cinematic veil keeps the closing lines soft and readable.
-            panel(mut v, "closing-veil", w*0.10, h*0.735, w*0.80, h*0.18, 24.0, bloodshot.mix_color(PANEL, BG, prayer*0.24))
         }
     }
 }
