@@ -52,13 +52,18 @@ jobs:
         run: ./scripts/bloodshot verify reyhan_aljannah
 
       - name: Render MP4
-        run: ./scripts/bloodshot render reyhan_aljannah target/reyhan_aljannah.mp4
+        run: ./scripts/bloodshot render reyhan_aljannah target/reyhan_aljannah.mp4 --size 1080x1920
 
       - name: Validate rendered video
         run: |
           set -euo pipefail
           test -s target/reyhan_aljannah.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 target/reyhan_aljannah.mp4
+          META="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 target/reyhan_aljannah.mp4)"
+          printf "%s\\n" "$META"
+          grep -qx "width=1080" <<< "$META"
+          grep -qx "height=1920" <<< "$META"
+          grep -qx "r_frame_rate=60/1" <<< "$META"
+          grep -qx "duration=30.000000" <<< "$META"
 
       - name: Upload finished video
         uses: actions/upload-artifact@v4
