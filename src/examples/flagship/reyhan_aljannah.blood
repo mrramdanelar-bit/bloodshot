@@ -54,7 +54,7 @@ impl bloodshot.Painter for Garden {
     }
 }
 
-pub fn reyhan_aljannah_scene() -> bloodshot.Scene<Garden> {
+priv fn build_scene() -> bloodshot.Scene<Garden> fails { bloodshot.Error } {
     let seq = bloodshot.Seq.new()
     let _ = seq.beat("A new blessing")
     seq.seek(bloodshot.ms(9000))
@@ -65,12 +65,26 @@ pub fn reyhan_aljannah_scene() -> bloodshot.Scene<Garden> {
     bloodshot.Scene<Garden> {
         title: "Reyhan Al-Jannah", duration_ns: bloodshot.ms(30000),
         rig: Garden {}, spec: bloodshot.CanvasSpec.hd1080p60(),
-        tl: seq.compile_timeline(), audio: []
+        tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build_scene()?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("Reyhan Al-Jannah: ${e.detail}"); 1u8 }
     }
 }
 
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
-        bloodshot.run_scene_cli(reyhan_aljannah_scene(), std.os.args())
+        run(std.os.args())
     }
 }
