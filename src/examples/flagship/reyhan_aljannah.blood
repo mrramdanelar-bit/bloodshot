@@ -5,9 +5,9 @@ namespace bloodshot.reyhan_aljannah
 priv const BG: ui.Color = ui.Color.srgb(9u8, 24u8, 19u8, 1.0)
 priv const PANEL: ui.Color = ui.Color.srgb(19u8, 43u8, 32u8, 1.0)
 priv const GOLD: ui.Color = ui.Color.srgb(224u8, 190u8, 126u8, 1.0)
-priv const CREAM: ui.Color = ui.Color.srgb(250u8, 242u8, 222u8, 1.0)
+priv const CREAM: ui.Color = ui.Color.srgb(255u8, 255u8, 255u8, 1.0)
 priv const LEAF: ui.Color = ui.Color.srgb(94u8, 133u8, 96u8, 1.0)
-priv const MIST: ui.Color = ui.Color.srgb(185u8, 205u8, 176u8, 1.0)
+priv const MIST: ui.Color = ui.Color.srgb(240u8, 245u8, 240u8, 1.0)
 priv const ROSE: ui.Color = ui.Color.srgb(218u8, 174u8, 158u8, 1.0)
 
 priv fn panel(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32, radius: f32, color: ui.Color) {
